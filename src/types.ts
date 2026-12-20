@@ -113,6 +113,7 @@ export type LaudoData = {
   // Emissão / validação (gerados localmente, sem banco de dados)
   dataGeracao: string
   codigoValidacao: string
+  protocolo: string
 }
 
 function agoraLocal(): string {
@@ -137,6 +138,7 @@ export const emptyLaudo = (): LaudoData => ({
 
   dataGeracao: agoraLocal(),
   codigoValidacao: '',
+  protocolo: '',
 })
 
 export const UFS = [

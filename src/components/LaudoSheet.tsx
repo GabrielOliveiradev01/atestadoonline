@@ -15,7 +15,7 @@ export const LaudoSheet = forwardRef<HTMLElement, Props>(function LaudoSheet(
   const geracao = formatDataHoraGeracao(data.dataGeracao)
   const validade = validadeUmAno(data.dataGeracao)
   const crmEmitente = data.emitenteCrm.trim()
-  const urlValidacao = data.codigoValidacao ? validacaoUrlLaudo(data.codigoValidacao) : ''
+  const urlValidacao = data.protocolo ? validacaoUrlLaudo(data.protocolo) : ''
 
   const qr = qrUrl ? (
     <img src={qrUrl} alt="" className="laudo__qr" />

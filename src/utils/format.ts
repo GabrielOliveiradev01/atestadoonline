@@ -58,6 +58,13 @@ export function generateProtocolo(): string {
   return `AT-${y}-${seq}`
 }
 
+export function generateProtocoloLaudo(): string {
+  const now = new Date()
+  const y = now.getFullYear()
+  const seq = String(Math.floor(Math.random() * 9_000_000) + 1_000_000)
+  return `LD-${y}-${seq}`
+}
+
 export function formatHoraCurta(isoDate: string, hora: string): string {
   const parts = formatDateParts(isoDate)
   return `${parts.d}/${parts.m} às ${hora || '--:--'}`

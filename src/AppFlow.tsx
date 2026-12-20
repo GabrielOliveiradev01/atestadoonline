@@ -10,7 +10,7 @@ import {
   type TipoDocumento,
 } from './types'
 import { planoPorId, type PlanoId } from './data/planos'
-import { salvarAtestado } from './services/atestados'
+import { salvarAtestado, salvarLaudo } from './services/atestados'
 import { gerarCodigoValidacao } from './utils/laudo'
 import {
   clearPagamentoSession,
@@ -181,14 +181,20 @@ export function AppFlow() {
     setSaveError(null)
     try {
       if (tipo === 'laudo') {
-        // Laudo: geração 100% local, sem banco de dados.
+        // Laudo: salva no banco (mesmo processo do atestado) e usa o protocolo no QR.
         const codigo = laudo.codigoValidacao || gerarCodigoValidacao()
-        setLaudo((prev) => ({
-          ...prev,
+        const paraSalvar: LaudoData = {
+          ...laudo,
           codigoValidacao: codigo,
-          dataGeracao: prev.dataGeracao || emptyLaudo().dataGeracao,
-        }))
-        setProtocolo(codigo)
+          dataGeracao: laudo.dataGeracao || emptyLaudo().dataGeracao,
+        }
+        const result = await salvarLaudo(paraSalvar)
+        if (!result.ok) {
+          setSaveError('Não foi possível gerar o laudo. Tente novamente.')
+          return
+        }
+        setLaudo({ ...paraSalvar, protocolo: result.protocolo })
+        setProtocolo(result.protocolo)
         setScreen('pdf')
         return
       }

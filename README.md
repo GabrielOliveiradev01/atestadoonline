@@ -11,9 +11,13 @@ Sistema de emissão de atestado/laudo médico para médicos e radiologistas.
 
 ## Tipos de documento
 
-1. **Atestado de Afastamento** — modelo oficial SMS-SP (unidade, atendimento, afastamento, CID, profissional). Salvo no Supabase.
+1. **Atestado de Afastamento** — modelo oficial SMS-SP (unidade, atendimento, afastamento, CID, profissional).
 2. **Laudo de Aptidão** — modelo com QR Code e código de validação (identificação do emitente, paciente e finalidade).
-   Gerado **100% localmente**, sem banco de dados.
+
+Ambos são salvos no Supabase e validados no mesmo validador (`VITE_VALIDACAO_URL`):
+
+- Atestado → tabela `atestados`, protocolo `AT-AAAA-NNNNNNN`
+- Laudo → tabela `laudos`, protocolo `LD-AAAA-NNNNNNN`
 
 ## Telas
 
@@ -23,10 +27,11 @@ Sistema de emissão de atestado/laudo médico para médicos e radiologistas.
 
 ## Banco de dados (Supabase)
 
-Usado apenas pelo **Atestado de Afastamento**.
+Usado pelo **Atestado de Afastamento** e pelo **Laudo de Aptidão**.
 
 1. Crie um projeto em [supabase.com](https://supabase.com)
-2. No SQL Editor, execute `supabase/schema.sql`
+2. No SQL Editor, execute `supabase/schema.sql` (cria `atestados`, `pagamentos` e `laudos`)
+   - Se já tiver o schema antigo, rode só `supabase/laudos.sql` para adicionar a tabela de laudos.
 3. Copie `.env.example` para `.env` e preencha:
 
 ```bash
@@ -40,7 +45,8 @@ VITE_SUPABASE_ANON_KEY=sua_anon_key
 
 As chaves ficam em **Project Settings → API**.
 
-Ao clicar em **Gerar PDF** no Atestado de Afastamento, o registro é salvo na tabela `atestados`.
+Ao clicar em **Gerar PDF**, o documento é salvo na tabela correspondente
+(`atestados` ou `laudos`) e o QR Code aponta para o validador.
 
 ## Como rodar
 

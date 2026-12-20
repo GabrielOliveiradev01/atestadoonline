@@ -49,8 +49,8 @@ export function validadeUmAno(valor: string): string {
   return `${d}/${m}/${ano} (um ano)`
 }
 
-/** URL de validação que vai dentro do QR Code do laudo. */
-export function validacaoUrlLaudo(codigo: string): string {
+/** URL de validação (mesma rota do validador do atestado) usada no QR Code do laudo. */
+export function validacaoUrlLaudo(protocolo: string): string {
   const base = (import.meta.env.VITE_VALIDACAO_URL || 'https://validar.amasaude.org').replace(/\/$/, '')
-  return `${base}/validacao?codigo=${encodeURIComponent(codigo)}`
+  return `${base}/validacao/api/${encodeURIComponent(protocolo)}`
 }

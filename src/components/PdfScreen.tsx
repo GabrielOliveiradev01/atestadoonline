@@ -28,14 +28,14 @@ export function PdfScreen({ tipo, data, laudo, protocolo, onVoltar }: Props) {
     window.scrollTo(0, 0)
     const target =
       tipo === 'laudo'
-        ? validacaoUrlLaudo(laudo.codigoValidacao || protocolo)
+        ? validacaoUrlLaudo(laudo.protocolo || protocolo)
         : validacaoUrlFor(protocolo)
     QRCode.toDataURL(target, {
       margin: 1,
       width: 160,
       errorCorrectionLevel: 'M',
     }).then(setQrUrl)
-  }, [tipo, protocolo, laudo.codigoValidacao])
+  }, [tipo, protocolo, laudo.protocolo])
 
   useEffect(() => {
     if (!qrUrl) return

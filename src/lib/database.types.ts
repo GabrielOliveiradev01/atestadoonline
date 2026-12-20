@@ -30,6 +30,23 @@ export type AtestadoRow = {
 
 export type AtestadoInsert = Omit<AtestadoRow, 'id' | 'created_at'>
 
+export type LaudoRow = {
+  id: string
+  protocolo: string
+  emitente_crm: string
+  emitente_nome: string
+  emitente_endereco: string | null
+  emitente_telefone: string | null
+  paciente_nome: string
+  tipo_laudo: string
+  texto_laudo: string
+  data_geracao: string
+  codigo_validacao: string
+  created_at: string
+}
+
+export type LaudoInsert = Omit<LaudoRow, 'id' | 'created_at'>
+
 export type Database = {
   public: {
     Tables: {
@@ -37,6 +54,11 @@ export type Database = {
         Row: AtestadoRow
         Insert: AtestadoInsert
         Update: Partial<AtestadoInsert>
+      }
+      laudos: {
+        Row: LaudoRow
+        Insert: LaudoInsert
+        Update: Partial<LaudoInsert>
       }
     }
   }
