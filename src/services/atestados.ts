@@ -1,7 +1,7 @@
 import type { AtestadoData, LaudoData } from '../types'
 import { generateProtocolo, generateProtocoloLaudo } from '../utils/format'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
-import type { AtestadoInsert, AtestadoRow, LaudoInsert, LaudoRow } from '../lib/database.types'
+import type { AtestadoInsert, AtestadoRow } from '../lib/database.types'
 
 function toNull(value: string): string | null {
   const v = value.trim()
@@ -88,30 +88,52 @@ export async function buscarPorProtocolo(protocolo: string): Promise<AtestadoRow
   return data as AtestadoRow | null
 }
 
-function toInsertLaudo(data: LaudoData, protocolo: string): LaudoInsert {
+function toInsertLaudo(data: LaudoData, protocolo: string): AtestadoInsert {
+  const [dataParte = '', horaParte = ''] = (data.dataGeracao || '').split('T')
   return {
     protocolo,
-    emitente_crm: data.emitenteCrm.trim(),
-    emitente_nome: data.emitenteNome.trim(),
-    emitente_endereco: toNull(data.emitenteEndereco),
-    emitente_telefone: toNull(data.emitenteTelefone),
+    // Reaproveita as colunas do emitente como "unidade" do laudo.
+    unidade_nome: data.emitenteNome.trim(),
+    unidade_cep: null,
+    unidade_telefone: toNull(data.emitenteTelefone),
+    unidade_endereco: toNull(data.emitenteEndereco),
+    unidade_parceiro: null,
     paciente_nome: data.pacienteNome.trim(),
-    tipo_laudo: data.tipoLaudo,
-    texto_laudo: data.textoLaudo.trim(),
-    data_geracao: data.dataGeracao || new Date().toISOString(),
-    codigo_validacao: data.codigoValidacao,
+    // Laudo não tem documento do paciente — guarda o código de validação aqui.
+    paciente_documento: data.codigoValidacao,
+    data_atendimento_inicio: null,
+    hora_atendimento_inicio: toNull(horaParte),
+    data_atendimento_fim: null,
+    hora_atendimento_fim: null,
+    tipo_recomendacao: 'sem_afastamento',
+    dias_afastamento: 1,
+    // Guarda o tipo do laudo em coluna de texto livre.
+    acompanhante_nome: data.tipoLaudo,
+    data_internacao: null,
+    cid: null,
+    diagnostico: data.textoLaudo.trim(),
+    autoriza_cid: true,
+    data_emissao: dataParte || new Date().toISOString().slice(0, 10),
+    local_emissao: toNull(data.emitenteEndereco),
+    tipo_profissional: 'medico',
+    profissional_nome: data.emitenteNome.trim(),
+    conselho_numero: data.emitenteCrm.trim(),
+    conselho_uf: 'SP',
   }
 }
 
 export type SaveLaudoResult = {
   ok: boolean
   protocolo: string
-  row?: LaudoRow
+  row?: AtestadoRow
   offline?: boolean
   error?: string
 }
 
-/** Salva o Laudo Médico no banco (mesmo processo do atestado) e devolve o protocolo. */
+/**
+ * Salva o Laudo Médico na MESMA tabela do atestado (`public.atestados`),
+ * no mesmo processo do atestado de afastamento, e devolve o protocolo (LD-...).
+ */
 export async function salvarLaudo(data: LaudoData): Promise<SaveLaudoResult> {
   const protocolo = generateProtocoloLaudo()
 
@@ -126,7 +148,7 @@ export async function salvarLaudo(data: LaudoData): Promise<SaveLaudoResult> {
 
   const payload = toInsertLaudo(data, protocolo)
   const { data: row, error } = await supabase
-    .from('laudos')
+    .from('atestados')
     .insert(payload)
     .select()
     .single()
@@ -135,17 +157,5 @@ export async function salvarLaudo(data: LaudoData): Promise<SaveLaudoResult> {
     return { ok: false, protocolo, error: error.message }
   }
 
-  return { ok: true, protocolo, row: row as LaudoRow }
-}
-
-export async function buscarLaudoPorProtocolo(protocolo: string): Promise<LaudoRow | null> {
-  if (!supabase) return null
-  const { data, error } = await supabase
-    .from('laudos')
-    .select('*')
-    .eq('protocolo', protocolo)
-    .maybeSingle()
-
-  if (error) throw new Error(error.message)
-  return data as LaudoRow | null
+  return { ok: true, protocolo, row: row as AtestadoRow }
 }
