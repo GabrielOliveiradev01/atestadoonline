@@ -1,14 +1,35 @@
 import { formatDateParts } from './format'
 
-/** Gera um código de validação único (formato semelhante a UUID) sem usar banco. */
+/**
+ * Gera um código de validação único (formato semelhante a UUID) sem usar banco.
+ *
+ * Importante: NÃO usar `crypto.randomUUID()` — no iOS/Safari (WebKit) ele existe
+ * mas lança `TypeError: The string did not match the expected pattern` fora de
+ * contexto seguro. Usamos `getRandomValues` (disponível também em HTTP) com
+ * fallback para `Math.random`, garantindo que a função nunca lance.
+ */
 export function gerarCodigoValidacao(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
-    return crypto.randomUUID()
+  const byte = () => Math.floor(Math.random() * 256)
+
+  let bytes: () => number = byte
+  try {
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      const buf = new Uint8Array(16)
+      crypto.getRandomValues(buf)
+      let i = 0
+      bytes = () => buf[i++ % buf.length]
+    }
+  } catch {
+    bytes = byte
   }
-  const rand = (n: number) => Math.floor(Math.random() * n).toString(16).padStart(2, '0')
-  const bloco = (len: number) => Array.from({ length: len }, () => rand(256)).join('')
+
+  const hex = (n: number) => n.toString(16).padStart(2, '0')
+  const bloco = (len: number) =>
+    Array.from({ length: len }, () => hex(bytes())).join('')
+
   return `${bloco(4)}-${bloco(2)}-${bloco(2)}-${bloco(2)}-${bloco(6)}`
 }
+
 
 /** Converte "2023-11-15T12:30" em "15/11/2023 12:30". */
 export function formatDataHoraGeracao(valor: string): string {
