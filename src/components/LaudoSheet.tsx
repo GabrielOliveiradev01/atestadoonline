@@ -81,13 +81,6 @@ export const LaudoSheet = forwardRef<HTMLElement, Props>(function LaudoSheet(
         Não há norma que exija a aposição de carimbo na receita Médica, de acordo
         com o Parecer CFM n. 01/14. A ANS.
       </p>
-
-      <footer className="laudo__rodape">
-        <span className="laudo__cremerj">
-          <span className="laudo__cremerj-mark">◎</span> CREMERJ
-        </span>
-        <span className="laudo__plataforma">Plataforma desenvolvida pelo CREMERJ</span>
-      </footer>
     </article>
   )
 })
