@@ -1,6 +1,14 @@
 const SANDBOX = 'https://api-sandbox.asaas.com/v3'
 const PRODUCTION = 'https://api.asaas.com/v3'
 
+/**
+ * CPF/CNPJ fixo usado como pagador do cliente interno do Pix.
+ * A API do Asaas exige CPF/CNPJ na criação do cliente, então este valor é
+ * usado como fallback quando a variável de ambiente ASAAS_DEFAULT_CPF não existe.
+ * (CPF de exemplo válido — apenas para o cliente interno descartável.)
+ */
+export const CPF_PAGADOR_PADRAO = '11144477735'
+
 export function asaasConfig() {
   const apiKey = process.env.ASAAS_API_KEY?.trim()
   if (!apiKey) {

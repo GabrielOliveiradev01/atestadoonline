@@ -1,4 +1,5 @@
 import {
+  CPF_PAGADOR_PADRAO,
   PLANOS,
   asaasConfig,
   asaasFetch,
@@ -17,7 +18,8 @@ async function createSilentCustomer() {
   const fixed = process.env.ASAAS_CUSTOMER_ID?.trim()
   if (fixed) return { ok: true, customerId: fixed }
 
-  const defaultCpf = onlyDigits(process.env.ASAAS_DEFAULT_CPF || '')
+  // CPF fixo no código (fallback); a env ASAAS_DEFAULT_CPF, se existir, tem prioridade.
+  const defaultCpf = onlyDigits(process.env.ASAAS_DEFAULT_CPF || CPF_PAGADOR_PADRAO)
   const body = {
     name: `Pagador Atestado ${Date.now()}`,
     notificationDisabled: true,
