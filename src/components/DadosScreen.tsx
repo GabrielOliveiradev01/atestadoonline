@@ -1,9 +1,10 @@
 import type { FormEvent } from 'react'
-import type { AtestadoData, TipoRecomendacao } from '../types'
+import type { AtestadoData, LaudoData, TipoDocumento, TipoRecomendacao } from '../types'
 import { UFS } from '../types'
 import { onlyDigits } from '../utils/format'
 import { CID_EXEMPLOS } from '../data/cidExemplos'
 import { MEDICOS_EXEMPLOS, formatCrmDisplay } from '../data/medicosExemplos'
+import { LaudoFields } from './LaudoFields'
 import './DadosScreen.css'
 
 type Props = {
@@ -12,6 +13,10 @@ type Props = {
   onGerar: () => void
   saving?: boolean
   saveError?: string | null
+  tipo: TipoDocumento
+  onTipoChange: (tipo: TipoDocumento) => void
+  laudo: LaudoData
+  onLaudoChange: (data: LaudoData) => void
 }
 
 const RECOMENDACOES: { value: TipoRecomendacao; label: string }[] = [
@@ -28,6 +33,10 @@ export function DadosScreen({
   onGerar,
   saving = false,
   saveError = null,
+  tipo,
+  onTipoChange,
+  laudo,
+  onLaudoChange,
 }: Props) {
   const set = <K extends keyof AtestadoData>(key: K, value: AtestadoData[K]) => {
     onChange({ ...data, [key]: value })
@@ -44,10 +53,13 @@ export function DadosScreen({
         <div className="dados__hero-bg" aria-hidden="true" />
         <div className="dados__hero-inner">
           <p className="dados__seal">Prefeitura da Cidade de São Paulo · SMS</p>
-          <h1 className="dados__brand">Atestado Online</h1>
+          <h1 className="dados__brand">
+            {tipo === 'laudo' ? 'Laudo de Aptidão' : 'Atestado Online'}
+          </h1>
           <p className="dados__lead">
-            Preencha os dados para emitir o atestado no modelo oficial da
-            Secretaria Municipal da Saúde.
+            {tipo === 'laudo'
+              ? 'Preencha apenas os dados do emitente, do paciente e a finalidade. O documento é gerado com QR Code e código de validação.'
+              : 'Preencha os dados para emitir o atestado no modelo oficial da Secretaria Municipal da Saúde.'}
           </p>
         </div>
       </header>
@@ -55,6 +67,54 @@ export function DadosScreen({
       <main className="dados__main">
         <form className="dados__form" onSubmit={handleSubmit} noValidate>
           <section className="dados__section">
+            <h2>Tipo de documento</h2>
+            <div className="dados__tipo">
+              <button
+                type="button"
+                className={tipo === 'atestado' ? 'dados__tipo-btn is-active' : 'dados__tipo-btn'}
+                onClick={() => onTipoChange('atestado')}
+              >
+                Atestado de Afastamento
+              </button>
+              <button
+                type="button"
+                className={tipo === 'laudo' ? 'dados__tipo-btn is-active' : 'dados__tipo-btn'}
+                onClick={() => onTipoChange('laudo')}
+              >
+                Laudo de Aptidão
+              </button>
+            </div>
+          </section>
+
+          {tipo === 'laudo' ? (
+            <LaudoFields data={laudo} onChange={onLaudoChange} />
+          ) : (
+            <AtestadoFields data={data} onChange={onChange} set={set} />
+          )}
+
+          {saveError && <p className="dados__error">{saveError}</p>}
+
+          <div className="dados__actions">
+            <button type="submit" className="dados__submit" disabled={saving}>
+              {saving ? 'Gerando…' : 'Gerar PDF'}
+            </button>
+          </div>
+        </form>
+      </main>
+    </div>
+  )
+}
+
+type AtestadoFieldsProps = {
+  data: AtestadoData
+  onChange: (data: AtestadoData) => void
+  set: <K extends keyof AtestadoData>(key: K, value: AtestadoData[K]) => void
+}
+
+function AtestadoFields({ data, onChange, set }: AtestadoFieldsProps) {
+  return (
+    <>
+      <section className="dados__section">
             <h2>Unidade de saúde</h2>
             <div className="dados__grid">
               <label className="dados__field dados__field--full">
@@ -376,16 +436,6 @@ export function DadosScreen({
               </label>
             </div>
           </section>
-
-          {saveError && <p className="dados__error">{saveError}</p>}
-
-          <div className="dados__actions">
-            <button type="submit" className="dados__submit" disabled={saving}>
-              {saving ? 'Gerando…' : 'Gerar PDF'}
-            </button>
-          </div>
-        </form>
-      </main>
-    </div>
+    </>
   )
 }

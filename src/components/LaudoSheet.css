@@ -1,0 +1,178 @@
+/* ===== Laudo Médico — modelo CREMERJ / QR de validação ===== */
+
+.laudo {
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  padding: 16mm 16mm 12mm;
+  background: #fff;
+  color: #111;
+  font-family: 'Times New Roman', 'Liberation Serif', Georgia, serif;
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 12px 40px rgba(10, 61, 52, 0.18);
+}
+
+.laudo__title {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.laudo__emitente {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+
+.laudo__emitente th {
+  border: 1px solid #111;
+  padding: 4px 6px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.laudo__emitente td {
+  border: 1px solid #111;
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.laudo__emitente-label {
+  width: 90px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.laudo__paciente {
+  margin: 0 0 18px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.laudo__paciente-nome {
+  font-weight: 700;
+}
+
+.laudo__corpo {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: justify;
+}
+
+.laudo__spacer {
+  height: 90mm;
+}
+
+.laudo__geracao {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.laudo__validacao {
+  display: grid;
+  grid-template-columns: 110px 1fr 110px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.laudo__qr-col {
+  display: flex;
+  justify-content: center;
+}
+
+.laudo__qr {
+  width: 96px;
+  height: 96px;
+  display: block;
+}
+
+.laudo__qr--placeholder {
+  background: #eee;
+  border: 1px solid #ccc;
+}
+
+.laudo__validacao-texto {
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.laudo__validacao-texto p {
+  margin: 0 0 2px;
+}
+
+.laudo__url {
+  color: #0b5cad;
+  word-break: break-all;
+}
+
+.laudo__nota-legal {
+  margin: 0 0 10px;
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: #333;
+}
+
+.laudo__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 8px;
+  font-size: 12px;
+  color: #2f7d46;
+}
+
+.laudo__cremerj {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.laudo__cremerj-mark {
+  color: #2f7d46;
+  font-size: 15px;
+}
+
+.laudo__plataforma {
+  font-weight: 600;
+}
+
+@media print {
+  .laudo {
+    box-shadow: none;
+    max-width: none;
+    min-height: auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .laudo {
+    padding: 1rem;
+    min-height: auto;
+    font-size: 12px;
+  }
+
+  .laudo__spacer {
+    height: 40mm;
+  }
+
+  .laudo__validacao {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+}

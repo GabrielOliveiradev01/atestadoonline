@@ -1,3 +1,13 @@
+import { textoPadraoLaudo } from './data/laudos'
+
+export type TipoDocumento = 'atestado' | 'laudo'
+
+export type TipoLaudo =
+  | 'aptidao_piscina_sauna'
+  | 'aptidao_fisica'
+  | 'aptidao_trabalho'
+  | 'personalizado'
+
 export type TipoProfissional = 'medico' | 'radiologista'
 
 export type TipoRecomendacao =
@@ -85,6 +95,49 @@ export const emptyAtestado = (): AtestadoData => {
     conselhoUf: 'SP',
   }
 }
+
+export type LaudoData = {
+  // Identificação do emitente
+  emitenteCrm: string
+  emitenteNome: string
+  emitenteEndereco: string
+  emitenteTelefone: string
+
+  // Paciente
+  pacienteNome: string
+
+  // Corpo do laudo
+  tipoLaudo: TipoLaudo
+  textoLaudo: string
+
+  // Emissão / validação (gerados localmente, sem banco de dados)
+  dataGeracao: string
+  codigoValidacao: string
+}
+
+function agoraLocal(): string {
+  const agora = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return (
+    `${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}` +
+    `T${pad(agora.getHours())}:${pad(agora.getMinutes())}`
+  )
+}
+
+export const emptyLaudo = (): LaudoData => ({
+  emitenteCrm: '',
+  emitenteNome: '',
+  emitenteEndereco: '',
+  emitenteTelefone: '',
+
+  pacienteNome: '',
+
+  tipoLaudo: 'aptidao_piscina_sauna',
+  textoLaudo: textoPadraoLaudo('aptidao_piscina_sauna'),
+
+  dataGeracao: agoraLocal(),
+  codigoValidacao: '',
+})
 
 export const UFS = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA',

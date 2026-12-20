@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
-import type { AtestadoData } from '../types'
+import type { AtestadoData, LaudoData, TipoDocumento } from '../types'
 import { AtestadoSheet } from './AtestadoSheet'
+import { LaudoSheet } from './LaudoSheet'
 import { buildPdfFromElement, validacaoUrlFor } from '../utils/gerarPdf'
+import { validacaoUrlLaudo } from '../utils/laudo'
 import './PdfScreen.css'
 
 type Props = {
+  tipo: TipoDocumento
   data: AtestadoData
+  laudo: LaudoData
   protocolo: string
   onVoltar: () => void
 }
 
-export function PdfScreen({ data, protocolo, onVoltar }: Props) {
+export function PdfScreen({ tipo, data, laudo, protocolo, onVoltar }: Props) {
   const sheetRef = useRef<HTMLElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const pdfUrlRef = useRef<string | null>(null)
@@ -22,12 +26,16 @@ export function PdfScreen({ data, protocolo, onVoltar }: Props) {
 
   useEffect(() => {
     window.scrollTo(0, 0)
-    QRCode.toDataURL(validacaoUrlFor(protocolo), {
+    const target =
+      tipo === 'laudo'
+        ? validacaoUrlLaudo(laudo.codigoValidacao || protocolo)
+        : validacaoUrlFor(protocolo)
+    QRCode.toDataURL(target, {
       margin: 1,
       width: 160,
       errorCorrectionLevel: 'M',
     }).then(setQrUrl)
-  }, [protocolo])
+  }, [tipo, protocolo, laudo.codigoValidacao])
 
   useEffect(() => {
     if (!qrUrl) return
@@ -61,7 +69,7 @@ export function PdfScreen({ data, protocolo, onVoltar }: Props) {
     return () => {
       cancelled = true
     }
-  }, [qrUrl, data, protocolo])
+  }, [qrUrl, data, laudo, tipo, protocolo])
 
   useEffect(() => {
     return () => {
@@ -71,9 +79,10 @@ export function PdfScreen({ data, protocolo, onVoltar }: Props) {
 
   const downloadPdf = () => {
     if (!pdfUrl) return
+    const nome = tipo === 'laudo' ? 'laudo' : 'atestado'
     const a = document.createElement('a')
     a.href = pdfUrl
-    a.download = `atestado-${protocolo}.pdf`
+    a.download = `${nome}-${protocolo}.pdf`
     a.click()
   }
 
@@ -117,15 +126,20 @@ export function PdfScreen({ data, protocolo, onVoltar }: Props) {
           <iframe
             ref={iframeRef}
             className="pdf__viewer"
-            title={`Atestado ${protocolo}`}
+            title={tipo === 'laudo' ? `Laudo ${protocolo}` : `Atestado ${protocolo}`}
             src={pdfUrl}
           />
         )}
       </div>
 
       <div className="pdf__offscreen" aria-hidden="true">
-        <AtestadoSheet ref={sheetRef} data={data} qrUrl={qrUrl} />
+        {tipo === 'laudo' ? (
+          <LaudoSheet ref={sheetRef} data={laudo} qrUrl={qrUrl} />
+        ) : (
+          <AtestadoSheet ref={sheetRef} data={data} qrUrl={qrUrl} />
+        )}
       </div>
     </div>
   )
 }
+

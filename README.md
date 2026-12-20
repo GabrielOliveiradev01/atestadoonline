@@ -1,13 +1,29 @@
 # Atestado Online
 
-Sistema de emissão de atestado médico para médicos e radiologistas.
+Sistema de emissão de atestado/laudo médico para médicos e radiologistas.
+
+## Rotas
+
+- `/compraratestado` — entrada autorizada do emissor (fluxo de pagamento + preenchimento + PDF)
+- Qualquer outra rota (ex.: `/`) — tela de bloqueio "você não tem autorização" (estilo console)
+
+> O domínio `amasaude.org` (raiz) exibe a tela de bloqueio; o emissor só é liberado em `/compraratestado`.
+
+## Tipos de documento
+
+1. **Atestado de Afastamento** — modelo oficial SMS-SP (unidade, atendimento, afastamento, CID, profissional). Salvo no Supabase.
+2. **Laudo de Aptidão** — modelo com QR Code e código de validação (identificação do emitente, paciente e finalidade).
+   Gerado **100% localmente**, sem banco de dados.
 
 ## Telas
 
-1. **Dados** — formulário do paciente, afastamento e profissional
-2. **PDF** — visualização do atestado oficial, impressão e download
+1. **Pagamento** — escolha do plano e Pix
+2. **Dados** — escolha do tipo de documento e formulário correspondente
+3. **PDF** — visualização do documento, impressão e download
 
 ## Banco de dados (Supabase)
+
+Usado apenas pelo **Atestado de Afastamento**.
 
 1. Crie um projeto em [supabase.com](https://supabase.com)
 2. No SQL Editor, execute `supabase/schema.sql`
@@ -24,7 +40,7 @@ VITE_SUPABASE_ANON_KEY=sua_anon_key
 
 As chaves ficam em **Project Settings → API**.
 
-Ao clicar em **Gerar atestado PDF**, o registro é salvo na tabela `atestados`.
+Ao clicar em **Gerar PDF** no Atestado de Afastamento, o registro é salvo na tabela `atestados`.
 
 ## Como rodar
 
@@ -33,4 +49,5 @@ npm install
 npm run dev
 ```
 
-Abra o endereço indicado no terminal (geralmente `http://localhost:5173`).
+Abra o endereço indicado no terminal e acesse `http://localhost:5173/compraratestado`.
+
