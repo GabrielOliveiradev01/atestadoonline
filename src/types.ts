@@ -1,4 +1,5 @@
 import { textoPadraoLaudo } from './data/laudos'
+import { agoraLocalISO } from './utils/laudo'
 
 export type TipoDocumento = 'atestado' | 'laudo'
 
@@ -110,19 +111,10 @@ export type LaudoData = {
   tipoLaudo: TipoLaudo
   textoLaudo: string
 
-  // Emissão / validação (gerados localmente, sem banco de dados)
+  // Emissão / validação
   dataGeracao: string
   codigoValidacao: string
   protocolo: string
-}
-
-function agoraLocal(): string {
-  const agora = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return (
-    `${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}` +
-    `T${pad(agora.getHours())}:${pad(agora.getMinutes())}`
-  )
 }
 
 export const emptyLaudo = (): LaudoData => ({
@@ -136,7 +128,7 @@ export const emptyLaudo = (): LaudoData => ({
   tipoLaudo: 'aptidao_piscina_sauna',
   textoLaudo: textoPadraoLaudo('aptidao_piscina_sauna'),
 
-  dataGeracao: agoraLocal(),
+  dataGeracao: agoraLocalISO(),
   codigoValidacao: '',
   protocolo: '',
 })

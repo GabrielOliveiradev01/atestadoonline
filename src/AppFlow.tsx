@@ -11,7 +11,7 @@ import {
 } from './types'
 import { planoPorId, type PlanoId } from './data/planos'
 import { salvarAtestado, salvarLaudo } from './services/atestados'
-import { gerarCodigoValidacao } from './utils/laudo'
+import { agoraLocalISO, gerarCodigoValidacao } from './utils/laudo'
 import {
   clearPagamentoSession,
   gerarPix,
@@ -182,11 +182,12 @@ export function AppFlow() {
     try {
       if (tipo === 'laudo') {
         // Laudo: salva no banco (mesmo processo do atestado) e usa o protocolo no QR.
+        // A data/hora de geração é capturada no momento da emissão.
         const codigo = laudo.codigoValidacao || gerarCodigoValidacao()
         const paraSalvar: LaudoData = {
           ...laudo,
           codigoValidacao: codigo,
-          dataGeracao: laudo.dataGeracao || emptyLaudo().dataGeracao,
+          dataGeracao: agoraLocalISO(),
         }
         const result = await salvarLaudo(paraSalvar)
         if (!result.ok) {
